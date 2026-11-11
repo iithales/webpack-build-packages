@@ -1,188 +1,32 @@
 const path = require('path')
-const ESLintPlugin = require('eslint-webpack-plugin')
-const HtmlWebpackPlugin = require('html-webpack-plugin')
+const MiniCssExtractPlugin = require('mini-css-extract-plugin')
 const { VueLoaderPlugin } = require('vue-loader')
-const MiniCssExtractPlugin = require("mini-css-extract-plugin")
-const { DefinePlugin } = require("webpack")
-// const StyleResourcesLoader = require('style-resources-loader')
-// const CopyPlugin = require('copy-webpack-plugin')
-const AutoImport = require('unplugin-auto-import/webpack')
-const Components = require('unplugin-vue-components/webpack')
-const { ElementPlusResolver } = require('unplugin-vue-components/resolvers')
 
+const root = path.resolve(__dirname, '..')
 const isProduction = process.env.NODE_ENV === 'production'
+const styleLoaders = (preProcessor) => [isProduction ? MiniCssExtractPlugin.loader : 'vue-style-loader', { loader: 'css-loader', options: { importLoaders: preProcessor ? 2 : 1 } }, { loader: 'postcss-loader', options: { postcssOptions: { plugins: ['postcss-preset-env'] } } }, preProcessor].filter(Boolean)
 
-const pathResolve = __path => path.resolve(__dirname, __path)
+// Keep framework and runtime dependencies external, as the Vite library build does.
+const externalGlobals = { vue: 'Vue', 'vxe-table': 'VXETable', 'monaco-editor': 'monaco', sortablejs: 'Sortable', uuid: 'uuid' }
+const externals = Object.fromEntries(Object.entries(externalGlobals).map(([request, root]) => [request, {
+  commonjs: request, commonjs2: request, amd: request, root,
+}]))
 
-const excludeReg = isProduction ? /(node_modules|examples)/ : /node_modules/
-const excludes = isProduction ? ["node_modules", "examples"] : ["node_modules"]
-
-const getStyleLoaders = pre => {
-    return [
-        isProduction ? MiniCssExtractPlugin.loader : 'vue-style-loader',
-        "css-loader",
-        {
-            loader: "postcss-loader",
-            options: {
-                postcssOptions: {
-                    plugins: ["postcss-preset-env"]
-                }
-            } 
-        },
-        pre && {
-            loader: pre,
-            options: pre === 'sass-loader' ? {
-                additionalData: `@use "@/styles/element/index.scss" as *;`,
-            } : {}
-        }
-    ].filter(Boolean)
+module.exports = function createBaseConfig({ format, filename, library, clean = false }) {
+  return {
+    mode: isProduction ? 'production' : 'development', context: root, entry: { index: './packages/index.ts' },
+    devtool: isProduction ? 'source-map' : 'cheap-module-source-map',
+    externals: format === 'es' ? Object.keys(externalGlobals) : externals,
+    externalsType: format === 'es' ? 'module' : 'umd',
+    resolve: { extensions: ['.ts', '.tsx', '.js', '.vue'], alias: { '@': path.resolve(root, 'packages'), '@examples': path.resolve(root, 'examples') } },
+    module: { rules: [
+      { test: /\.vue$/, loader: 'vue-loader' },
+      { test: /\.tsx?$/, exclude: /node_modules/, use: [{ loader: 'babel-loader' }, { loader: 'ts-loader', options: { appendTsSuffixTo: [/\.vue$/], transpileOnly: true } }] },
+      { test: /\.css$/i, use: styleLoaders() }, { test: /\.s[ac]ss$/i, use: styleLoaders('sass-loader') }, { test: /\.styl$/i, use: styleLoaders('stylus-loader') },
+      { test: /\.(png|jpe?g|gif|webp|svg|woff2?|ttf)$/i, type: 'asset/resource', generator: { filename: 'assets/[name][ext]' } },
+    ] },
+    output: { path: path.resolve(root, 'dist'), filename, chunkFilename: 'chunks/[name].[contenthash:8].js', clean, library, module: format === 'es', environment: { module: format === 'es' }, globalObject: 'globalThis' },
+    plugins: [new VueLoaderPlugin(), new MiniCssExtractPlugin({ filename: `style/${format}.css` })],
+    optimization: { splitChunks: false, runtimeChunk: false }, performance: { hints: false },
+  }
 }
-
-module.exports = {
-    output:{
-        path: pathResolve('../dist'),
-        filename: 'packages/[name].js',
-        umdNamedDefine: true,
-        clean: true,
-        chunkFilename: '[name].chunk.js',
-        // auxiliaryComment: 'auxiliaryComment',
-        assetModuleFilename: 'static/media/[hash:10][ext][query]',
-        library: 'ddztestlib01',
-        libraryTarget: 'umd',
-        libraryExport: 'default',
-        globalObject: "typeof self !== 'undefined' ? self : this"// element-ui 写法,
-    },
-    resolve: {
-        extensions: ['.ts', '.js', '.vue'],
-        alias: {
-            '@': pathResolve('../packages'),
-            '@examples': pathResolve('../examples'),
-            'deep-light60': path.resolve(__dirname, '../node_modules/deep-light60'),
-        },
-    },
-    module: {
-        rules: [
-            {
-                oneOf: [
-                    {
-                        test: /\.css$/i,
-                        use: getStyleLoaders(),
-                    },
-                    {
-                        test: /\.s[ac]ss$/i,
-                        use: getStyleLoaders('sass-loader')
-                    },
-                    {
-                        test: /\.styl$/,
-                        use:  getStyleLoaders('stylus-loader')
-                    },
-                    {
-                        test: /\.(png|jpe?g|gif|webp)$/,
-                        type:'asset',
-                        parser: {
-                            dataUrlCondition: {
-                                maxSize: 10 * 1024
-                            }
-                        },
-                        // generator: {
-                        //     filename: 'static/images/[hash:10][ext][query]'
-                        // }
-                    },
-                    {
-                        test: /\.(ttf|woff2?|map3|map4|avi)$/,
-                        type:'asset/resource',
-                        // generator: {
-                        //     filename: 'static/media/[hash:10][ext][query]'
-                        // }
-                    },
-                    {
-                        test: /\.(m?js|ts)$/,
-                        exclude: excludeReg,
-                        use: [
-                            // {
-                            //     loader: 'thread-loader',
-                            //     options: {
-                            //         works: threads
-                            //     }
-                            // },
-                            {
-                                loader: 'babel-loader',
-                                options: {
-                                    cacheDirectory: true,
-                                    cacheCompression: false,
-                                    plugins: ['@babel/plugin-transform-runtime']
-                                }
-                            }
-                        ]
-                    }
-                ]
-            },
-            {
-                test: /\.vue$/,
-                exclude: excludeReg,
-                loader: 'vue-loader'
-                // options: {
-                //     // 使用 styleResources 选项来配置 style-resources-loader
-                //     // 你可以在这里列出所有要注入的样式文件
-                //     // 注意，这里使用了 glob 模式来匹配所有的样式文件
-                //     // 如果你只有一个样式文件，可以直接指定它的路径
-                //     styleResources: {
-                //         patterns: [
-                //         '/path/to/styles/*.scss',
-                //         '/path/to/styles/*.css'
-                //         ]
-                //     }
-                // }
-            },
-            {
-                test: /\.ts$/,
-                exclude: excludeReg,
-                loader: 'ts-loader',
-                options: { appendTsSuffixTo: [/\.vue$/] }
-            }
-        ]
-    },
-    plugins: [
-        new ESLintPlugin({
-            context: pathResolve('../packages'),
-            exclude: excludes,
-            // threads,
-            cache: true,
-            cacheLocation: pathResolve('../node_modules/.cache/eslintcache') // ???
-        }),
-        new HtmlWebpackPlugin({
-            template: pathResolve('../public/index.html')
-        }),
-        new VueLoaderPlugin(),
-        new MiniCssExtractPlugin({
-            filename: "style/[name].css",
-            chunkFilename: 'style/[name].chunk.css'
-        }),
-        // new CopyPlugin({
-        //     patterns: [
-        //         {
-        //             from: pathResolve('../public'),
-        //             to: pathResolve('../dist'),
-        //             globOptions: {
-        //                 ignore: ["**/index.html"]
-        //             }
-        //         }
-        //     ]
-        // }),
-        new DefinePlugin({
-            __VUE_OPTIONS_API__: true,
-            __VUE_PROD_DEVTOOLS__: false
-        }),
-        AutoImport({
-            resolvers: [ElementPlusResolver()],
-        }),
-        Components({
-            resolvers: [ElementPlusResolver({
-                importStyle: "sass",
-            })],
-        })
-    ]
-}
-
-
-

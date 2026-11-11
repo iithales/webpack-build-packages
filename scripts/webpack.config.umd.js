@@ -1,6 +1,2 @@
-const { merge } = require("webpack-merge")
-const webpackConfig = require("./webpack.config.prod.js")
-
-module.exports = merge(webpackConfig, {
-  mode: "none",
-})
+const createBaseConfig = require('./webpack.config.base')
+module.exports = createBaseConfig({ format: 'umd', filename: 'umd/nova-plus.js', library: { name: 'NovaPlus', type: 'umd', umdNamedDefine: true } })
