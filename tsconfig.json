@@ -1,5 +1,9 @@
 {
   "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["packages/*"]
+    },
     "moduleResolution": "node",
     "target": "es6",
     "module": "esnext",
@@ -30,4 +34,3 @@
   "exclude": [ "node_modules", "examples", "**/*.spec.ts", "dist" ],
   "files": [".eslintrc.js"]
 }
-
