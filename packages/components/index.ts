@@ -5,3 +5,5 @@ export { default as JsonForm } from './json-form'
 export * from './code-xpert/type'
 export * from './json-virtual-table/type'
 export * from './json-form/type'
+
+export type * from 'vxe-table'
