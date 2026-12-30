@@ -2,15 +2,14 @@
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "noEmit": true,
-    "types": ["node"]
+    "types": ["node", "jest"]
   },
   "include": [
     "shims-vue.d.ts",
     "packages/**/*.ts",
     "packages/**/*.tsx",
     "packages/**/*.vue",
-    "tests/**/*.ts",
-    "__test__/**/*.ts"
+    "tests/**/*.ts"
   ],
   "exclude": ["node_modules", "dist"]
 }
