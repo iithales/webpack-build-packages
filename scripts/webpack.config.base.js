@@ -1,6 +1,7 @@
 const path = require('path')
 const webpack = require('webpack')
 const MiniCssExtractPlugin = require('mini-css-extract-plugin')
+const CssMinimizerPlugin = require('css-minimizer-webpack-plugin')
 const { VueLoaderPlugin } = require('vue-loader')
 const { loadAppEnv } = require('./env')
 const { walkPackageFiles, createPerModuleExternals } = require('./entries')
@@ -9,12 +10,6 @@ const appEnv = loadAppEnv()
 const root = appEnv.root
 const packagesDir = path.resolve(root, 'packages')
 const isProduction = process.env.NODE_ENV === 'production'
-const styleLoaders = (preProcessor) => [
-  isProduction ? MiniCssExtractPlugin.loader : 'vue-style-loader',
-  { loader: 'css-loader', options: { importLoaders: preProcessor ? 2 : 1 } },
-  { loader: 'postcss-loader', options: { postcssOptions: { plugins: ['postcss-preset-env'] } } },
-  preProcessor,
-].filter(Boolean)
 
 // Keep framework and runtime dependencies external, as the Vite library build does.
 const externalGlobals = {
@@ -38,13 +33,51 @@ module.exports = function createBaseConfig({
   library,
   outputSubdir,
   preserveModules = false,
+  injectCss = false,
+  extractCssFilename = null,
 }) {
+  const shouldExtractCss = isProduction && !injectCss && Boolean(extractCssFilename)
+
+  const styleLoaders = (preProcessor) => {
+    if (shouldExtractCss) {
+      return [
+        { loader: MiniCssExtractPlugin.loader, options: { publicPath: '../' } },
+        { loader: 'css-loader', options: { importLoaders: preProcessor ? 2 : 1 } },
+        { loader: 'postcss-loader', options: { postcssOptions: { plugins: ['postcss-preset-env'] } } },
+        preProcessor,
+      ].filter(Boolean)
+    }
+
+    if (isProduction && injectCss) {
+      return [
+        require.resolve('./inject-css-loader.js'),
+        {
+          loader: 'css-loader',
+          options: {
+            exportType: 'string',
+            esModule: false,
+            importLoaders: preProcessor ? 2 : 1,
+          },
+        },
+        { loader: 'postcss-loader', options: { postcssOptions: { plugins: ['postcss-preset-env'] } } },
+        preProcessor,
+      ].filter(Boolean)
+    }
+
+    return [
+      'vue-style-loader',
+      { loader: 'css-loader', options: { importLoaders: preProcessor ? 2 : 1 } },
+      { loader: 'postcss-loader', options: { postcssOptions: { plugins: ['postcss-preset-env'] } } },
+      preProcessor,
+    ].filter(Boolean)
+  }
+
   const clean = outputSubdir
     ? {
         keep(asset) {
           const normalized = asset.replace(/\\/g, '/')
           const isOwnedBundle = normalized.startsWith(`${outputSubdir}/`)
-          const isOwnedStyle = normalized.startsWith(`style/${format}`)
+          const isOwnedStyle = extractCssFilename ? normalized.startsWith(extractCssFilename) : false
           return !isOwnedBundle && !isOwnedStyle
         },
       }
@@ -59,6 +92,15 @@ module.exports = function createBaseConfig({
     : format === 'es'
       ? externalPackages
       : umdExternals
+
+  const plugins = [
+    new VueLoaderPlugin(),
+    new webpack.DefinePlugin(appEnv.clientEnv),
+  ]
+
+  if (shouldExtractCss) {
+    plugins.push(new MiniCssExtractPlugin({ filename: extractCssFilename }))
+  }
 
   return {
     mode: isProduction ? 'production' : 'development',
@@ -90,13 +132,14 @@ module.exports = function createBaseConfig({
         { test: /\.s[ac]ss$/i, use: styleLoaders('sass-loader') },
         {
           test: /\.(png|jpe?g|gif|webp|svg|woff2?|ttf)$/i,
-          type: 'asset/resource',
-          generator: { filename: 'assets/[name][ext]' },
+          type: isProduction && injectCss ? 'asset/inline' : 'asset/resource',
+          ...(isProduction && injectCss ? {} : { generator: { filename: 'assets/[name][ext]' } }),
         },
       ],
     },
     output: {
       path: appEnv.build.outputDir,
+      publicPath: isProduction && injectCss ? '' : 'auto',
       filename,
       chunkFilename: 'chunks/[name].[contenthash:8].js',
       clean,
@@ -105,14 +148,12 @@ module.exports = function createBaseConfig({
       environment: { module: format === 'es' },
       globalObject: 'globalThis',
     },
-    plugins: [
-      new VueLoaderPlugin(),
-      new MiniCssExtractPlugin({
-        filename: preserveModules ? `style/${format}/[name].css` : `style/${format}.css`,
-      }),
-      new webpack.DefinePlugin(appEnv.clientEnv),
-    ],
-    optimization: { splitChunks: false, runtimeChunk: false },
+    plugins,
+    optimization: {
+      splitChunks: false,
+      runtimeChunk: false,
+      ...(shouldExtractCss ? { minimizer: ['...', new CssMinimizerPlugin()] } : {}),
+    },
     performance: { hints: false },
   }
 }

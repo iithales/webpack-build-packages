@@ -16,12 +16,14 @@ module.exports = {
   main: 'lib/index.cjs',
   module: 'es/index.mjs',
   types: 'index.d.ts',
+  style: 'style/index.css',
   exports: {
     '.': {
       require: './lib/index.cjs',
       import: './es/index.mjs',
       types: './index.d.ts',
     },
+    './style.css': './style/index.css',
     './es': './es/index.mjs',
     './es/*': './es/*.mjs',
     './es/*.mjs': './es/*.mjs',

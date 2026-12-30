@@ -5,4 +5,5 @@ module.exports = createBaseConfig({
   library: { type: 'commonjs2' },
   outputSubdir: 'lib',
   preserveModules: true,
+  injectCss: true,
 })

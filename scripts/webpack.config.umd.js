@@ -4,4 +4,5 @@ module.exports = createBaseConfig({
   filename: 'umd/nova-plus.js',
   library: { name: 'NovaPlus', type: 'umd', umdNamedDefine: true },
   outputSubdir: 'umd',
+  extractCssFilename: 'style/index.css',
 })
