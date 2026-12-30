@@ -1,5 +1,5 @@
 const fs = require('fs')
-const path = require('path')
+const { loadAppEnv } = require('./env')
 
-const outputDir = path.resolve(__dirname, '../dist')
-fs.rmSync(outputDir, { recursive: true, force: true })
+const { build } = loadAppEnv()
+fs.rmSync(build.outputDir, { recursive: true, force: true })

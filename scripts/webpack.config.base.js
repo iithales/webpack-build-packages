@@ -1,8 +1,11 @@
 const path = require('path')
+const webpack = require('webpack')
 const MiniCssExtractPlugin = require('mini-css-extract-plugin')
 const { VueLoaderPlugin } = require('vue-loader')
+const { loadAppEnv } = require('./env')
 
-const root = path.resolve(__dirname, '..')
+const appEnv = loadAppEnv()
+const root = appEnv.root
 const isProduction = process.env.NODE_ENV === 'production'
 const styleLoaders = (preProcessor) => [
   isProduction ? MiniCssExtractPlugin.loader : 'vue-style-loader',
@@ -64,7 +67,7 @@ module.exports = function createBaseConfig({ format, filename, library, outputSu
       ],
     },
     output: {
-      path: path.resolve(root, 'dist'),
+      path: appEnv.build.outputDir,
       filename,
       chunkFilename: 'chunks/[name].[contenthash:8].js',
       clean,
@@ -73,7 +76,11 @@ module.exports = function createBaseConfig({ format, filename, library, outputSu
       environment: { module: format === 'es' },
       globalObject: 'globalThis',
     },
-    plugins: [new VueLoaderPlugin(), new MiniCssExtractPlugin({ filename: `style/${format}.css` })],
+    plugins: [
+      new VueLoaderPlugin(),
+      new MiniCssExtractPlugin({ filename: `style/${format}.css` }),
+      new webpack.DefinePlugin(appEnv.clientEnv),
+    ],
     optimization: { splitChunks: false, runtimeChunk: false },
     performance: { hints: false },
   }
