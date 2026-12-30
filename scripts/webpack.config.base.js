@@ -44,7 +44,11 @@ module.exports = function createBaseConfig({ format, filename, library, outputSu
     externalsType: format === 'es' ? 'module' : 'umd',
     resolve: {
       extensions: ['.ts', '.tsx', '.js', '.vue'],
-      alias: { '@': path.resolve(root, 'packages'), '@examples': path.resolve(root, 'examples') },
+      alias: {
+        '@': path.resolve(root, 'packages'),
+        '@packages': path.resolve(root, 'packages/index.ts'),
+        '@examples': path.resolve(root, 'examples'),
+      },
     },
     module: {
       rules: [

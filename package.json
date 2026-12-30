@@ -22,6 +22,7 @@
   "scripts": {
     "lint": "eslint packages",
     "fix": "eslint packages --fix",
+    "type-check": "vue-tsc --noEmit -p tsconfig.app.json && vue-tsc --noEmit -p tsconfig.test.json",
     "test": "jest",
     "test:c": "jest --coverage",
     "start": "npm run dev",
@@ -95,6 +96,7 @@
     "vue": "^3.3.7",
     "vue-loader": "^17.0.1",
     "vue-style-loader": "^4.1.3",
+    "vue-tsc": "^1.8.27",
     "vxe-table": "4.3.9",
     "webpack": "^5.88.2",
     "webpack-cli": "^5.1.4",
