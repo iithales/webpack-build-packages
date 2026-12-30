@@ -22,7 +22,7 @@ module.exports = function createBaseConfig({ format, filename, library, clean = 
     module: { rules: [
       { test: /\.vue$/, loader: 'vue-loader' },
       { test: /\.tsx?$/, exclude: /node_modules/, use: [{ loader: 'babel-loader' }, { loader: 'ts-loader', options: { appendTsSuffixTo: [/\.vue$/], transpileOnly: true } }] },
-      { test: /\.css$/i, use: styleLoaders() }, { test: /\.s[ac]ss$/i, use: styleLoaders('sass-loader') }, { test: /\.styl$/i, use: styleLoaders('stylus-loader') },
+      { test: /\.css$/i, use: styleLoaders() }, { test: /\.s[ac]ss$/i, use: styleLoaders('sass-loader') },
       { test: /\.(png|jpe?g|gif|webp|svg|woff2?|ttf)$/i, type: 'asset/resource', generator: { filename: 'assets/[name][ext]' } },
     ] },
     output: { path: path.resolve(root, 'dist'), filename, chunkFilename: 'chunks/[name].[contenthash:8].js', clean, library, module: format === 'es', environment: { module: format === 'es' }, globalObject: 'globalThis' },
