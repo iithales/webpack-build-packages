@@ -3,9 +3,11 @@ const webpack = require('webpack')
 const MiniCssExtractPlugin = require('mini-css-extract-plugin')
 const { VueLoaderPlugin } = require('vue-loader')
 const { loadAppEnv } = require('./env')
+const { walkPackageFiles, createPerModuleExternals } = require('./entries')
 
 const appEnv = loadAppEnv()
 const root = appEnv.root
+const packagesDir = path.resolve(root, 'packages')
 const isProduction = process.env.NODE_ENV === 'production'
 const styleLoaders = (preProcessor) => [
   isProduction ? MiniCssExtractPlugin.loader : 'vue-style-loader',
@@ -15,37 +17,60 @@ const styleLoaders = (preProcessor) => [
 ].filter(Boolean)
 
 // Keep framework and runtime dependencies external, as the Vite library build does.
-const externalGlobals = { vue: 'Vue', 'vxe-table': 'VXETable', 'monaco-editor': 'monaco', sortablejs: 'Sortable', uuid: 'uuid' }
-const externals = Object.fromEntries(
+const externalGlobals = {
+  vue: 'Vue',
+  'vxe-table': 'VXETable',
+  'monaco-editor': 'monaco',
+  sortablejs: 'Sortable',
+  uuid: 'uuid',
+}
+const externalPackages = Object.keys(externalGlobals)
+const umdExternals = Object.fromEntries(
   Object.entries(externalGlobals).map(([request, rootName]) => [
     request,
     { commonjs: request, commonjs2: request, amd: request, root: rootName },
   ]),
 )
 
-module.exports = function createBaseConfig({ format, filename, library, outputSubdir }) {
+module.exports = function createBaseConfig({
+  format,
+  filename,
+  library,
+  outputSubdir,
+  preserveModules = false,
+}) {
   const clean = outputSubdir
     ? {
         keep(asset) {
           const normalized = asset.replace(/\\/g, '/')
           const isOwnedBundle = normalized.startsWith(`${outputSubdir}/`)
-          const isOwnedStyle = normalized.startsWith(`style/${format}.css`)
+          const isOwnedStyle = normalized.startsWith(`style/${format}`)
           return !isOwnedBundle && !isOwnedStyle
         },
       }
     : false
 
+  const entry = preserveModules
+    ? walkPackageFiles(packagesDir, packagesDir)
+    : { index: './packages/index.ts' }
+
+  const externals = preserveModules
+    ? [createPerModuleExternals({ packagesDir, externalPackages, format })]
+    : format === 'es'
+      ? externalPackages
+      : umdExternals
+
   return {
     mode: isProduction ? 'production' : 'development',
     context: root,
-    entry: { index: './packages/index.ts' },
+    entry,
     devtool: isProduction ? 'source-map' : 'cheap-module-source-map',
-    externals: format === 'es' ? Object.keys(externalGlobals) : externals,
+    externals,
     externalsType: format === 'es' ? 'module' : 'umd',
     resolve: {
       extensions: ['.ts', '.tsx', '.js', '.vue'],
       alias: {
-        '@': path.resolve(root, 'packages'),
+        '@': packagesDir,
         '@packages': path.resolve(root, 'packages/index.ts'),
         '@examples': path.resolve(root, 'examples'),
       },
@@ -82,7 +107,9 @@ module.exports = function createBaseConfig({ format, filename, library, outputSu
     },
     plugins: [
       new VueLoaderPlugin(),
-      new MiniCssExtractPlugin({ filename: `style/${format}.css` }),
+      new MiniCssExtractPlugin({
+        filename: preserveModules ? `style/${format}/[name].css` : `style/${format}.css`,
+      }),
       new webpack.DefinePlugin(appEnv.clientEnv),
     ],
     optimization: { splitChunks: false, runtimeChunk: false },

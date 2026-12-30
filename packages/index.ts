@@ -22,4 +22,20 @@ export default {
   ...components,
 }
 
-export * from './components'
+export {
+  CodeXpert,
+  JsonVirtualTable,
+  JsonForm,
+  CodeContainer,
+  NaviNodeIdDelimiter,
+  JsonVirtualContainer,
+  ClassNameDelimiter,
+  StyleType,
+  ClassNameVarType,
+  ClassNameType,
+  PropertyOrderKeyType,
+  FunFix,
+  ObjectType,
+} from './components'
+
+export type * from './components'

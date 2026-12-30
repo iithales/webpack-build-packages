@@ -1,26 +1,33 @@
 module.exports = {
-  "homepage": "",
-  "private": false,
-  "bugs": {
-    "url": ""
+  homepage: 'https://github.com/iithales/webpack-build-packages#readme',
+  private: false,
+  bugs: {
+    url: 'https://github.com/iithales/webpack-build-packages/issues',
   },
-  "license": "MIT",
-  "repository": {
-    "type": "",
-    "url": ""
+  license: 'MIT',
+  repository: {
+    type: 'git',
+    url: 'git+https://github.com/iithales/webpack-build-packages.git',
   },
-  "publishConfig": {
-    "access": "public"
+  publishConfig: {
+    access: 'public',
   },
-  "peerDependencies": {
-    "vue": "^3.3.4"
-  },
-  "main": "lib/index.cjs",
-  "module": "es/index.mjs",
-  "types": "index.d.ts",
-  "exports": {
-    ".": { "require": "./lib/index.cjs", "import": "./es/index.mjs", "types": "./index.d.ts" },
-    "./umd": "./umd/nova-plus.js"
+  sideEffects: ['**/*.css', '**/*.scss'],
+  main: 'lib/index.cjs',
+  module: 'es/index.mjs',
+  types: 'index.d.ts',
+  exports: {
+    '.': {
+      require: './lib/index.cjs',
+      import: './es/index.mjs',
+      types: './index.d.ts',
+    },
+    './es': './es/index.mjs',
+    './es/*': './es/*.mjs',
+    './es/*.mjs': './es/*.mjs',
+    './lib': './lib/index.cjs',
+    './lib/*': './lib/*.cjs',
+    './lib/*.cjs': './lib/*.cjs',
+    './umd': './umd/nova-plus.js',
   },
 }
-  
