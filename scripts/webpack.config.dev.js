@@ -1,6 +1,7 @@
 const path = require('path')
 const webpack = require('webpack')
 const HtmlWebpackPlugin = require('html-webpack-plugin')
+const ESLintPlugin = require('eslint-webpack-plugin')
 const MonacoWebpackPlugin = require('monaco-editor-webpack-plugin')
 const AutoImport = require('unplugin-auto-import/webpack')
 const Components = require('unplugin-vue-components/webpack')
@@ -30,6 +31,11 @@ config.plugins.push(
   new HtmlWebpackPlugin({
     template: path.resolve(appEnv.root, 'public/index.html'),
     title: appEnv.title,
+  }),
+  new ESLintPlugin({
+    extensions: ['js', 'ts', 'tsx', 'vue'],
+    files: ['packages', 'examples'],
+    failOnError: false,
   }),
   new webpack.DefinePlugin({
     __VUE_OPTIONS_API__: JSON.stringify(true),

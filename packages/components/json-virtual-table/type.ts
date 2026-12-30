@@ -3,7 +3,9 @@ import type { VxeGridProps, VxeGridInstance } from 'vxe-table'
 
 type Without<T, U> = { [P in Exclude<keyof T, keyof U>]?: never }
 
-type R<T, U> = T | U extends object ? (Without<T, U> & U) | (Without<U, T> & T) : T | U
+type R<T, U> = T | U extends object
+  ? (Without<T, U> & U) | (Without<U, T> & T)
+  : T | U
 
 type BackgroundConfig = R<{ transparent: boolean }, { backgroundColor: string }>
 
@@ -45,38 +47,38 @@ export type SortableOptionKey = keyof Sortable.SortableOptions
 export const NaviNodeIdDelimiter = '-'
 
 export enum JsonVirtualContainer {
-  HTMLTag = 'div'
+  HTMLTag = 'div',
 }
 
 export enum ClassNameDelimiter {
   rod = '-',
-  space = ' '
+  space = ' ',
 }
 
 export enum StyleType {
   transparent = 'transparent',
-  white = 'white'
+  white = 'white',
 }
 
 export enum ClassNameVarType {
   BGC = '--backgroundColor',
-  HH = '--headerHeight'
+  HH = '--headerHeight',
 }
 
 export enum ClassNameType {
   hideWrapBorder = 'hide-wrap-border',
-  shiftOrderFormTool = 'shift-order-form-tool'
+  shiftOrderFormTool = 'shift-order-form-tool',
 }
 
 export enum PropertyOrderKeyType {
   formConfig = 'formConfig',
-  toolbarConfig = 'toolbarConfig'
+  toolbarConfig = 'toolbarConfig',
 }
 
 export enum FunFix {
-  prefix = 'on'
+  prefix = 'on',
 }
 
 export enum ObjectType {
-  object = 'object'
+  object = 'object',
 }

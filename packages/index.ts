@@ -4,7 +4,7 @@ import 'vxe-table/lib/style.css'
 import { CodeXpert, JsonVirtualTable, JsonForm } from './components'
 
 interface Components {
-  [key: string]: DefineComponent<{}, {}, any>;
+  [key: string]: DefineComponent<{}, {}, any>
 }
 
 const components: Components = { CodeXpert, JsonVirtualTable, JsonForm }

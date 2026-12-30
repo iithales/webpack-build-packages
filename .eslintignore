@@ -1,3 +1,9 @@
 dist
+__dist
 node_modules
+coverage
+.tmp
 shims-vue.d.ts
+auto-imports.d.ts
+components.d.ts
+examples/assets/visualizer.html

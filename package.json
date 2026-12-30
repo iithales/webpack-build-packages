@@ -20,8 +20,10 @@
     "url": "https://github.com/iithales/webpack-build-packages/issues"
   },
   "scripts": {
-    "lint": "eslint packages",
-    "fix": "eslint packages --fix",
+    "lint": "eslint packages examples scripts tests --ext .vue,.ts,.tsx,.js,.cjs,.mjs",
+    "fix": "npm run lint -- --fix",
+    "format": "prettier --write \"packages/**/*.{ts,tsx,vue,scss,css}\" \"examples/**/*.{ts,tsx,vue,scss,css}\" \"tests/**/*.ts\"",
+    "format:check": "prettier --check \"packages/**/*.{ts,tsx,vue,scss,css}\" \"examples/**/*.{ts,tsx,vue,scss,css}\" \"tests/**/*.ts\"",
     "type-check": "vue-tsc --noEmit -p tsconfig.app.json && vue-tsc --noEmit -p tsconfig.test.json",
     "test": "jest",
     "test:c": "jest --coverage",

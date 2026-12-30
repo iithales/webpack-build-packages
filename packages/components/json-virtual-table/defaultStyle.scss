@@ -92,7 +92,9 @@ $defaultHoverColor: #cce9ff;
   .vxe-table--render-default {
     font-size: 12px;
   }
-  .vxe-table--render-default .vxe-body--column.col--ellipsis:not(.col--actived) > .vxe-cell {
+  .vxe-table--render-default
+    .vxe-body--column.col--ellipsis:not(.col--actived)
+    > .vxe-cell {
     display: flex;
     align-items: center;
     i {
@@ -101,7 +103,10 @@ $defaultHoverColor: #cce9ff;
     }
   }
 
-  .vxe-table--render-default .vxe-body--column.col--ellipsis:not(.col--actived) > .vxe-cell * {
+  .vxe-table--render-default
+    .vxe-body--column.col--ellipsis:not(.col--actived)
+    > .vxe-cell
+    * {
     margin-right: 3px;
   }
 

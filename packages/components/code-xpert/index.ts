@@ -1,12 +1,31 @@
-import { h, defineComponent, ref, onMounted, PropType, onUnmounted, watch } from 'vue'
+import {
+  h,
+  defineComponent,
+  ref,
+  onMounted,
+  PropType,
+  onUnmounted,
+  watch,
+} from 'vue'
 import * as monaco from 'monaco-editor'
 import './style/editor-style.scss'
 import './style/icon-style.scss'
 import { __assignDefaultProperty } from '@/utils'
 import { defaultProperty, defaultTriggerCharacters } from './defaultProperty'
-import { getCompletionContextByEditor, getIconUrlMap } from  './defaultEvent'
-import { checkSuggestionsByValue, registerCompletion } from './registerCompletion'
-import { IStandaloneEditorConstructionOptions, CompletionItem, CodeContainer, HighlightItem, HoverProvider, CompletionContext, IconUrlMap } from './type'
+import { getCompletionContextByEditor, getIconUrlMap } from './defaultEvent'
+import {
+  checkSuggestionsByValue,
+  registerCompletion,
+} from './registerCompletion'
+import {
+  IStandaloneEditorConstructionOptions,
+  CompletionItem,
+  CodeContainer,
+  HighlightItem,
+  HoverProvider,
+  CompletionContext,
+  IconUrlMap,
+} from './type'
 import { setTheme, setHighlight } from './codeHighlight'
 import { handleHoverProvider } from './hoverProvider'
 import { preventEventBubbling } from './defaultEvent'
@@ -19,40 +38,78 @@ export default defineComponent({
     highlightItem: Array as PropType<HighlightItem[]>,
     hoverProvider: Array as PropType<HoverProvider[]>,
     theme: Object as PropType<Partial<monaco.editor.IStandaloneThemeData>>,
-    keywords: Array as PropType<string[]>
+    keywords: Array as PropType<string[]>,
   },
   setup(props) {
-   
-    const refEditor = ref<HTMLDivElement| null>(null)
-    let editor:monaco.editor.IStandaloneCodeEditor|null = null
-    let properties:IStandaloneEditorConstructionOptions = {}
+    const refEditor = ref<HTMLDivElement | null>(null)
+    let editor: monaco.editor.IStandaloneCodeEditor | null = null
+    let properties: IStandaloneEditorConstructionOptions = {}
     const triggerCharacters: string[] = []
 
-    const initEditor = () =>  {
-      if(!refEditor.value) return 
-      properties =  __assignDefaultProperty(defaultProperty, props.options || {})
-      triggerCharacters.push(...[...new Set([...defaultTriggerCharacters, ...(props.triggerCharacters || [])])])
-      properties.preventDefault &&  preventEventBubbling(refEditor.value)
+    const initEditor = () => {
+      if (!refEditor.value) return
+      properties = __assignDefaultProperty(defaultProperty, props.options || {})
+      triggerCharacters.push(
+        ...[
+          ...new Set([
+            ...defaultTriggerCharacters,
+            ...(props.triggerCharacters || []),
+          ]),
+        ],
+      )
+      properties.preventDefault && preventEventBubbling(refEditor.value)
       setTheme(properties, props.suggestions, props.highlightItem, props.theme)
-      setHighlight(properties, props.suggestions, props.highlightItem, props.keywords)
+      setHighlight(
+        properties,
+        props.suggestions,
+        props.highlightItem,
+        props.keywords,
+      )
       handleHoverProvider(properties, props.hoverProvider)
       editor = monaco.editor.create(refEditor.value, properties)
       editor.onDidChangeModelContent(() => {
-        if(checkSuggestionsByValue(editor!, props.suggestions || [], triggerCharacters)) {
+        if (
+          checkSuggestionsByValue(
+            editor!,
+            props.suggestions || [],
+            triggerCharacters,
+          )
+        ) {
           editor!.updateOptions({ quickSuggestions: true })
-          registerCompletion(props.suggestions || [], properties, triggerCharacters)
-        }else{
+          registerCompletion(
+            props.suggestions || [],
+            properties,
+            triggerCharacters,
+          )
+        } else {
           editor!.updateOptions({ quickSuggestions: false })
         }
       })
     }
 
-    watch(() => props, () => {
-      properties =  __assignDefaultProperty(defaultProperty, props.options || {})
-      setTheme(properties, props.suggestions, props.highlightItem, props.theme)
-      setHighlight(properties, props.suggestions, props.highlightItem, props.keywords)
-      handleHoverProvider(properties, props.hoverProvider)
-    }, { deep: true })
+    watch(
+      () => props,
+      () => {
+        properties = __assignDefaultProperty(
+          defaultProperty,
+          props.options || {},
+        )
+        setTheme(
+          properties,
+          props.suggestions,
+          props.highlightItem,
+          props.theme,
+        )
+        setHighlight(
+          properties,
+          props.suggestions,
+          props.highlightItem,
+          props.keywords,
+        )
+        handleHoverProvider(properties, props.hoverProvider)
+      },
+      { deep: true },
+    )
 
     const disposeEditor = () => {
       editor && editor.dispose()
@@ -65,224 +122,261 @@ export default defineComponent({
      * An event emitted when the content of the current model has changed.
      * @event
      */
-    const onDidChangeModelContent = (callback: (e: monaco.editor.IModelContentChangedEvent) => void): void  => {
+    const onDidChangeModelContent = (
+      callback: (e: monaco.editor.IModelContentChangedEvent) => void,
+    ): void => {
       editor!.onDidChangeModelContent(callback)
     }
     /**
      * An event emitted when the language of the current model has changed.
      * @event
      */
-    const onDidChangeModelLanguage = (callback: (e: monaco.editor.IModelLanguageChangedEvent) => void): void  =>  {
+    const onDidChangeModelLanguage = (
+      callback: (e: monaco.editor.IModelLanguageChangedEvent) => void,
+    ): void => {
       editor!.onDidChangeModelLanguage(callback)
     }
     /**
      * An event emitted when the language configuration of the current model has changed.
      * @event
      */
-    const onDidChangeModelLanguageConfiguration = (callback: (e: monaco.editor.IModelLanguageConfigurationChangedEvent) => void): void  =>  {
+    const onDidChangeModelLanguageConfiguration = (
+      callback: (
+        e: monaco.editor.IModelLanguageConfigurationChangedEvent,
+      ) => void,
+    ): void => {
       editor!.onDidChangeModelLanguageConfiguration(callback)
     }
     /**
      * An event emitted when the options of the current model has changed.
      * @event
      */
-    const onDidChangeModelOptions = (callback: (e: monaco.editor.IModelOptionsChangedEvent) => void): void  =>  {
+    const onDidChangeModelOptions = (
+      callback: (e: monaco.editor.IModelOptionsChangedEvent) => void,
+    ): void => {
       editor!.onDidChangeModelOptions(callback)
     }
     /**
      * An event emitted when the configuration of the editor has changed. (e.g. `editor.updateOptions()`)
      * @event
      */
-    const onDidChangeConfiguration = (callback: (e: monaco.editor.ConfigurationChangedEvent) => void): void  =>  {
+    const onDidChangeConfiguration = (
+      callback: (e: monaco.editor.ConfigurationChangedEvent) => void,
+    ): void => {
       editor!.onDidChangeConfiguration(callback)
-
     }
     /**
      * An event emitted when the cursor position has changed.
      * @event
      */
-    const onDidChangeCursorPosition = (callback: (e: monaco.editor.ICursorPositionChangedEvent) => void): void  =>  {
+    const onDidChangeCursorPosition = (
+      callback: (e: monaco.editor.ICursorPositionChangedEvent) => void,
+    ): void => {
       editor!.onDidChangeCursorPosition(callback)
-
     }
     /**
      * An event emitted when the cursor selection has changed.
      * @event
      */
-    const onDidChangeCursorSelection = (callback: (e: monaco.editor.ICursorSelectionChangedEvent) => void): void  =>  {
+    const onDidChangeCursorSelection = (
+      callback: (e: monaco.editor.ICursorSelectionChangedEvent) => void,
+    ): void => {
       editor!.onDidChangeCursorSelection(callback)
-
     }
     /**
      * An event emitted when the model of this editor has changed (e.g. `editor.setModel()`).
      * @event
      */
-    const onDidChangeModel = (callback: (e: monaco.editor.IModelChangedEvent) => void): void  =>  {
+    const onDidChangeModel = (
+      callback: (e: monaco.editor.IModelChangedEvent) => void,
+    ): void => {
       editor!.onDidChangeModel(callback)
     }
     /**
      * An event emitted when the decorations of the current model have changed.
      * @event
      */
-    const onDidChangeModelDecorations = (callback: (e: monaco.editor.IModelDecorationsChangedEvent) => void): void  =>  {
+    const onDidChangeModelDecorations = (
+      callback: (e: monaco.editor.IModelDecorationsChangedEvent) => void,
+    ): void => {
       editor!.onDidChangeModelDecorations(callback)
     }
     /**
      * An event emitted when the text inside this editor gained focus (i.e. cursor starts blinking).
      * @event
      */
-    const onDidFocusEditorText = (callback: () => void): void  =>  {
+    const onDidFocusEditorText = (callback: () => void): void => {
       editor!.onDidFocusEditorText(callback)
     }
     /**
      * An event emitted when the text inside this editor lost focus (i.e. cursor stops blinking).
      * @event
      */
-    const onDidBlurEditorText = (callback: () => void): void  =>  {
+    const onDidBlurEditorText = (callback: () => void): void => {
       editor!.onDidBlurEditorText(callback)
     }
     /**
      * An event emitted when the text inside this editor or an editor widget gained focus.
      * @event
      */
-    const onDidFocusEditorWidget = (callback: () => void): void  =>  {
+    const onDidFocusEditorWidget = (callback: () => void): void => {
       editor!.onDidFocusEditorWidget(callback)
     }
     /**
      * An event emitted when the text inside this editor or an editor widget lost focus.
      * @event
      */
-    const onDidBlurEditorWidget = (callback: () => void): void  =>  {
+    const onDidBlurEditorWidget = (callback: () => void): void => {
       editor!.onDidBlurEditorWidget(callback)
     }
     /**
      * An event emitted after composition has started.
      */
-    const onDidCompositionStart = (callback: () => void): void  =>  {
+    const onDidCompositionStart = (callback: () => void): void => {
       editor!.onDidCompositionStart(callback)
     }
     /**
      * An event emitted after composition has ended.
      */
-    const onDidCompositionEnd = (callback: () => void): void  =>  {
+    const onDidCompositionEnd = (callback: () => void): void => {
       editor!.onDidCompositionEnd(callback)
     }
     /**
      * An event emitted when editing failed because the editor is read-only.
      * @event
      */
-    const onDidAttemptReadOnlyEdit = (callback: () => void): void  =>  {
+    const onDidAttemptReadOnlyEdit = (callback: () => void): void => {
       editor!.onDidAttemptReadOnlyEdit(callback)
     }
     /**
      * An event emitted when users paste text in the editor.
      * @event
      */
-    const onDidPaste = (callback: (e: monaco.editor.IPasteEvent) => void): void  =>  {
+    const onDidPaste = (
+      callback: (e: monaco.editor.IPasteEvent) => void,
+    ): void => {
       editor!.onDidPaste(callback)
     }
     /**
      * An event emitted on a "mouseup".
      * @event
      */
-    const onMouseUp = (callback: (e: monaco.editor.IEditorMouseEvent) => void): void  =>  {
+    const onMouseUp = (
+      callback: (e: monaco.editor.IEditorMouseEvent) => void,
+    ): void => {
       editor!.onMouseUp(callback)
     }
     /**
      * An event emitted on a "mousedown".
      * @event
      */
-    const onMouseDown = (callback: (e: monaco.editor.IEditorMouseEvent) => void): void  =>  {
+    const onMouseDown = (
+      callback: (e: monaco.editor.IEditorMouseEvent) => void,
+    ): void => {
       editor!.onMouseDown(callback)
     }
     /**
      * An event emitted on a "contextmenu".
      * @event
      */
-    const onContextMenu = (callback: (e: monaco.editor.IEditorMouseEvent) => void): void  =>  {
+    const onContextMenu = (
+      callback: (e: monaco.editor.IEditorMouseEvent) => void,
+    ): void => {
       editor!.onContextMenu(callback)
     }
     /**
      * An event emitted on a "mousemove".
      * @event
      */
-    const onMouseMove = (callback: (e: monaco.editor.IEditorMouseEvent) => void): void  =>  {
+    const onMouseMove = (
+      callback: (e: monaco.editor.IEditorMouseEvent) => void,
+    ): void => {
       editor!.onMouseMove(callback)
     }
     /**
      * An event emitted on a "mouseleave".
      * @event
      */
-    const onMouseLeave = (callback: (e: monaco.editor.IPartialEditorMouseEvent) => void): void  =>  {
+    const onMouseLeave = (
+      callback: (e: monaco.editor.IPartialEditorMouseEvent) => void,
+    ): void => {
       editor!.onMouseLeave(callback)
     }
     /**
      * An event emitted on a "keyup".
      * @event
      */
-    const onKeyUp = (callback: (e: monaco.IKeyboardEvent) => void): void  =>  {
+    const onKeyUp = (callback: (e: monaco.IKeyboardEvent) => void): void => {
       editor!.onKeyUp(callback)
     }
     /**
      * An event emitted on a "keydown".
      * @event
      */
-    const onKeyDown = (callback: (e: monaco.IKeyboardEvent) => void): void  =>  {
+    const onKeyDown = (callback: (e: monaco.IKeyboardEvent) => void): void => {
       editor!.onKeyDown(callback)
     }
     /**
      * An event emitted when the layout of the editor has changed.
      * @event
      */
-    const onDidLayoutChange = (callback: (e: monaco.editor.EditorLayoutInfo) => void): void  =>  {
+    const onDidLayoutChange = (
+      callback: (e: monaco.editor.EditorLayoutInfo) => void,
+    ): void => {
       editor!.onDidLayoutChange(callback)
     }
     /**
      * An event emitted when the content width or content height in the editor has changed.
      * @event
      */
-    const onDidContentSizeChange = (callback: (e: monaco.editor.IContentSizeChangedEvent) => void): void  =>  {
+    const onDidContentSizeChange = (
+      callback: (e: monaco.editor.IContentSizeChangedEvent) => void,
+    ): void => {
       editor!.onDidContentSizeChange(callback)
     }
     /**
      * An event emitted when the scroll in the editor has changed.
      * @event
      */
-    const onDidScrollChange = (callback: (e: monaco.IScrollEvent) => void): void  =>  {
+    const onDidScrollChange = (
+      callback: (e: monaco.IScrollEvent) => void,
+    ): void => {
       editor!.onDidScrollChange(callback)
     }
     /**
      * An event emitted when hidden areas change in the editor (e.g. due to folding).
      * @event
      */
-    const onDidChangeHiddenAreas = (callback: () => void): void  =>  {
+    const onDidChangeHiddenAreas = (callback: () => void): void => {
       editor!.onDidChangeHiddenAreas(callback)
     }
     /**
      * Restores the view state of the editor from a serializable object generated by `saveViewState`.
      */
-    const restoreViewState = (state: monaco.editor.ICodeEditorViewState | null): void => {
+    const restoreViewState = (
+      state: monaco.editor.ICodeEditorViewState | null,
+    ): void => {
       editor!.restoreViewState(state)
     }
     /**
      * Returns true if the text inside this editor or an editor widget has focus.
      */
-    const hasWidgetFocus = () => {
-
-    }
+    const hasWidgetFocus = () => {}
     /**
      * Get a contribution of this editor.
      * @id Unique identifier of the contribution.
      * @return The contribution or null if contribution not found.
      */
-    const getContribution = <T extends monaco.editor.IEditorContribution>(id: string): T | null => {
+    const getContribution = <T extends monaco.editor.IEditorContribution>(
+      id: string,
+    ): T | null => {
       return editor!.getContribution(id)
     }
     /**
      * Type the getModel() of IEditor.
      */
     const getModel = (): monaco.editor.ITextModel | null => {
-      return editor && editor.getModel() || null
+      return (editor && editor.getModel()) || null
     }
     /**
      * Sets the current model attached to this editor.
@@ -304,7 +398,9 @@ export default defineComponent({
     /**
      * Gets a specific editor option.
      */
-    const getOption = <T extends monaco.editor.EditorOption>(id: T):  monaco.editor.FindComputedEditorOptionValueById<T> => {
+    const getOption = <T extends monaco.editor.EditorOption>(
+      id: T,
+    ): monaco.editor.FindComputedEditorOptionValueById<T> => {
       return editor!.getOption(id)
     }
     /**
@@ -317,7 +413,10 @@ export default defineComponent({
      * Get value of the current model attached to this editor.
      * @see {@link ITextModel.getValue}
      */
-    const getValue = (options?: { preserveBOM: boolean, lineEnding: string}): string => {
+    const getValue = (options?: {
+      preserveBOM: boolean
+      lineEnding: string
+    }): string => {
       return editor!.getValue(options)
     }
     /**
@@ -368,19 +467,28 @@ export default defineComponent({
     /**
      * Change the scrollLeft of the editor's viewport.
      */
-    const setScrollLeft = (newScrollLeft: number, scrollType?: monaco.editor.ScrollType): void => {
+    const setScrollLeft = (
+      newScrollLeft: number,
+      scrollType?: monaco.editor.ScrollType,
+    ): void => {
       return editor!.setScrollLeft(newScrollLeft, scrollType)
     }
     /**
      * Change the scrollTop of the editor's viewport.
      */
-    const setScrollTop = (newScrollTop: number, scrollType?: monaco.editor.ScrollType): void => {
+    const setScrollTop = (
+      newScrollTop: number,
+      scrollType?: monaco.editor.ScrollType,
+    ): void => {
       editor!.setScrollTop(newScrollTop, scrollType)
     }
     /**
      * Change the scroll position of the editor's viewport.
      */
-    const setScrollPosition = (position: monaco.editor.INewScrollPosition, scrollType?: monaco.editor.ScrollType): void => {
+    const setScrollPosition = (
+      position: monaco.editor.INewScrollPosition,
+      scrollType?: monaco.editor.ScrollType,
+    ): void => {
       editor!.setScrollPosition(position, scrollType)
     }
     /**
@@ -403,7 +511,10 @@ export default defineComponent({
      * @param source The source of the call.
      * @param command The command to execute
      */
-    const executeCommand = (source: string | null | undefined, command: monaco.editor.ICommand): void => {
+    const executeCommand = (
+      source: string | null | undefined,
+      command: monaco.editor.ICommand,
+    ): void => {
       editor!.executeCommand(source, command)
     }
     /**
@@ -433,19 +544,26 @@ export default defineComponent({
      * @param source The source of the call.
      * @param command The commands to execute
      */
-    const executeCommands = (source: string | null | undefined, commands: (monaco.editor.ICommand | null)[]): void => {
+    const executeCommands = (
+      source: string | null | undefined,
+      commands: (monaco.editor.ICommand | null)[],
+    ): void => {
       return editor!.executeCommands(source, commands)
     }
     /**
      * Get all the decorations on a line (filtering out decorations from other editors).
      */
-    const getLineDecorations = (lineNumber: number): monaco.editor.IModelDecoration[] | null => {
+    const getLineDecorations = (
+      lineNumber: number,
+    ): monaco.editor.IModelDecoration[] | null => {
       return editor!.getLineDecorations(lineNumber)
     }
     /**
      * Get all the decorations for a range (filtering out decorations from other editors).
      */
-    const getDecorationsInRange = (range: monaco.Range): monaco.editor.IModelDecoration[] | null => {
+    const getDecorationsInRange = (
+      range: monaco.Range,
+    ): monaco.editor.IModelDecoration[] | null => {
       return editor!.getDecorationsInRange(range)
     }
     /**
@@ -453,7 +571,10 @@ export default defineComponent({
      * @deprecated Use `createDecorationsCollection`
      * @see createDecorationsCollection
      */
-    const deltaDecorations = (oldDecorations: string[], newDecorations: monaco.editor.IModelDeltaDecoration[]): string[] => {
+    const deltaDecorations = (
+      oldDecorations: string[],
+      newDecorations: monaco.editor.IModelDeltaDecoration[],
+    ): string[] => {
       return editor!.deltaDecorations(oldDecorations, newDecorations)
     }
     /**
@@ -521,13 +642,17 @@ export default defineComponent({
      * Layout/Reposition a content widget. This is a ping to the editor to call widget.getPosition()
      * and update appropriately.
      */
-    const layoutContentWidget = (widget: monaco.editor.IContentWidget): void => {
+    const layoutContentWidget = (
+      widget: monaco.editor.IContentWidget,
+    ): void => {
       editor!.layoutContentWidget(widget)
     }
     /**
      * Remove a content widget.
      */
-    const removeContentWidget = (widget: monaco.editor.IContentWidget): void => {
+    const removeContentWidget = (
+      widget: monaco.editor.IContentWidget,
+    ): void => {
       editor!.removeContentWidget(widget)
     }
     /**
@@ -540,38 +665,50 @@ export default defineComponent({
      * Layout/Reposition an overlay widget. This is a ping to the editor to call widget.getPosition()
      * and update appropriately.
      */
-    const layoutOverlayWidget = (widget: monaco.editor.IOverlayWidget): void => {
+    const layoutOverlayWidget = (
+      widget: monaco.editor.IOverlayWidget,
+    ): void => {
       editor!.layoutOverlayWidget(widget)
     }
     /**
      * Remove an overlay widget.
      */
-    const removeOverlayWidget = (widget: monaco.editor.IOverlayWidget): void => {
+    const removeOverlayWidget = (
+      widget: monaco.editor.IOverlayWidget,
+    ): void => {
       editor!.removeOverlayWidget(widget)
     }
     /**
      * Add a glyph margin widget. Widgets must have unique ids, otherwise they will be overwritten.
      */
-    const addGlyphMarginWidget = (widget: monaco.editor.IGlyphMarginWidget): void => {
+    const addGlyphMarginWidget = (
+      widget: monaco.editor.IGlyphMarginWidget,
+    ): void => {
       editor!.addGlyphMarginWidget(widget)
     }
     /**
      * Layout/Reposition a glyph margin widget. This is a ping to the editor to call widget.getPosition()
      * and update appropriately.
      */
-    const layoutGlyphMarginWidget = (widget: monaco.editor.IGlyphMarginWidget): void => {
+    const layoutGlyphMarginWidget = (
+      widget: monaco.editor.IGlyphMarginWidget,
+    ): void => {
       editor!.layoutGlyphMarginWidget(widget)
     }
     /**
      * Remove a glyph margin widget.
      */
-    const removeGlyphMarginWidget = (widget: monaco.editor.IGlyphMarginWidget): void => {
+    const removeGlyphMarginWidget = (
+      widget: monaco.editor.IGlyphMarginWidget,
+    ): void => {
       editor!.removeGlyphMarginWidget(widget)
     }
     /**
      * Change the view zones. View zones are lost when a new model is attached to the editor.
      */
-    const changeViewZones = (callback: (accessor: monaco.editor.IViewZoneChangeAccessor) => void): void => {
+    const changeViewZones = (
+      callback: (accessor: monaco.editor.IViewZoneChangeAccessor) => void,
+    ): void => {
       editor!.changeViewZones(callback)
     }
     /**
@@ -594,7 +731,10 @@ export default defineComponent({
      *
      * @returns Hit test target or null if the coordinates fall outside the editor or the editor has no model.
      */
-    const getTargetAtClientPoint = (clientX: number, clientY: number): monaco.editor.IMouseTarget | null => {
+    const getTargetAtClientPoint = (
+      clientX: number,
+      clientY: number,
+    ): monaco.editor.IMouseTarget | null => {
       return editor!.getTargetAtClientPoint(clientX, clientY)
     }
     /**
@@ -604,10 +744,12 @@ export default defineComponent({
      * Explanation 2: the results of this method will not change if the container of the editor gets repositioned.
      * Warning: the results of this method are inaccurate for positions that are outside the current editor viewport.
      */
-    const getScrolledVisiblePosition = (position: monaco.IPosition): {
-      top: number;
-      left: number;
-      height: number;
+    const getScrolledVisiblePosition = (
+      position: monaco.IPosition,
+    ): {
+      top: number
+      left: number
+      height: number
     } | null => {
       return editor!.getScrolledVisiblePosition(position)
     }
@@ -617,23 +759,40 @@ export default defineComponent({
     const applyFontInfo = (target: HTMLElement): void => {
       editor!.applyFontInfo(target)
     }
-    const setBanner = (bannerDomNode: HTMLElement | null, height: number): void => {
+    const setBanner = (
+      bannerDomNode: HTMLElement | null,
+      height: number,
+    ): void => {
       editor!.setBanner(bannerDomNode, height)
     }
 
-    const updateOptions = (newOptions: monaco.editor.IEditorOptions & monaco.editor.IGlobalEditorOptions): void => {
+    const updateOptions = (
+      newOptions: monaco.editor.IEditorOptions &
+        monaco.editor.IGlobalEditorOptions,
+    ): void => {
       editor!.updateOptions(newOptions)
     }
 
-    const addCommand = (keybinding: number, handler: monaco.editor.ICommandHandler, context?: string): string | null => {
+    const addCommand = (
+      keybinding: number,
+      handler: monaco.editor.ICommandHandler,
+      context?: string,
+    ): string | null => {
       return editor!.addCommand(keybinding, handler, context)
     }
 
-    const createContextKey = <T extends monaco.editor.ContextKeyValue = monaco.editor.ContextKeyValue>(key: string, defaultValue: T): monaco.editor.IContextKey<T> => {
+    const createContextKey = <
+      T extends monaco.editor.ContextKeyValue = monaco.editor.ContextKeyValue,
+    >(
+      key: string,
+      defaultValue: T,
+    ): monaco.editor.IContextKey<T> => {
       return editor!.createContextKey(key, defaultValue)
     }
 
-    const addAction = (descriptor: monaco.editor.IActionDescriptor): monaco.IDisposable => {
+    const addAction = (
+      descriptor: monaco.editor.IActionDescriptor,
+    ): monaco.IDisposable => {
       return editor!.addAction(descriptor)
     }
 
@@ -699,7 +858,9 @@ export default defineComponent({
     /**
      * Given a position, returns a column number that takes tab-widths into account.
      */
-    const getVisibleColumnFromPosition = (position: monaco.IPosition): number => {
+    const getVisibleColumnFromPosition = (
+      position: monaco.IPosition,
+    ): number => {
       return editor!.getVisibleColumnFromPosition(position)
     }
     /**
@@ -719,51 +880,75 @@ export default defineComponent({
     /**
      * Scroll vertically as necessary and reveal a line.
      */
-    const revealLine = (lineNumber: number, scrollType?: monaco.editor.ScrollType): void => {
+    const revealLine = (
+      lineNumber: number,
+      scrollType?: monaco.editor.ScrollType,
+    ): void => {
       editor!.revealLine(lineNumber, scrollType)
     }
     /**
      * Scroll vertically as necessary and reveal a line centered vertically.
      */
-    const revealLineInCenter = (lineNumber: number, scrollType?: monaco.editor.ScrollType): void => {
+    const revealLineInCenter = (
+      lineNumber: number,
+      scrollType?: monaco.editor.ScrollType,
+    ): void => {
       editor!.revealLineInCenter(lineNumber, scrollType)
     }
     /**
      * Scroll vertically as necessary and reveal a line centered vertically only if it lies outside the viewport.
      */
-    const revealLineInCenterIfOutsideViewport = (lineNumber: number, scrollType?: monaco.editor.ScrollType): void => {
+    const revealLineInCenterIfOutsideViewport = (
+      lineNumber: number,
+      scrollType?: monaco.editor.ScrollType,
+    ): void => {
       editor!.revealLineInCenterIfOutsideViewport(lineNumber, scrollType)
     }
     /**
      * Scroll vertically as necessary and reveal a line close to the top of the viewport,
      * optimized for viewing a code definition.
      */
-    const revealLineNearTop = (lineNumber: number, scrollType?: monaco.editor.ScrollType): void => {
+    const revealLineNearTop = (
+      lineNumber: number,
+      scrollType?: monaco.editor.ScrollType,
+    ): void => {
       editor!.revealLineNearTop(lineNumber, scrollType)
     }
     /**
      * Scroll vertically or horizontally as necessary and reveal a position.
      */
-    const revealPosition = (position: monaco.IPosition, scrollType?: monaco.editor.ScrollType): void => {
+    const revealPosition = (
+      position: monaco.IPosition,
+      scrollType?: monaco.editor.ScrollType,
+    ): void => {
       editor!.revealPosition(position, scrollType)
     }
     /**
      * Scroll vertically or horizontally as necessary and reveal a position centered vertically.
      */
-    const revealPositionInCenter = (position: monaco.IPosition, scrollType?: monaco.editor.ScrollType): void => {
+    const revealPositionInCenter = (
+      position: monaco.IPosition,
+      scrollType?: monaco.editor.ScrollType,
+    ): void => {
       editor!.revealPositionInCenter(position, scrollType)
     }
     /**
      * Scroll vertically or horizontally as necessary and reveal a position centered vertically only if it lies outside the viewport.
      */
-    const revealPositionInCenterIfOutsideViewport = (position: monaco.IPosition, scrollType?: monaco.editor.ScrollType): void => {
+    const revealPositionInCenterIfOutsideViewport = (
+      position: monaco.IPosition,
+      scrollType?: monaco.editor.ScrollType,
+    ): void => {
       editor!.revealPositionInCenterIfOutsideViewport(position, scrollType)
     }
     /**
      * Scroll vertically or horizontally as necessary and reveal a position close to the top of the viewport,
      * optimized for viewing a code definition.
      */
-    const revealPositionNearTop = (position: monaco.IPosition, scrollType?: monaco.editor.ScrollType): void => {
+    const revealPositionNearTop = (
+      position: monaco.IPosition,
+      scrollType?: monaco.editor.ScrollType,
+    ): void => {
       editor!.revealPositionNearTop(position, scrollType)
     }
     /**
@@ -792,70 +977,111 @@ export default defineComponent({
      * @param selections The new selection
      * @param source Source of the call that caused the selection
      */
-    const setSelections = (selections: readonly monaco.ISelection[], source?: string): void => {
+    const setSelections = (
+      selections: readonly monaco.ISelection[],
+      source?: string,
+    ): void => {
       editor!.setSelections(selections, source)
     }
     /**
      * Scroll vertically as necessary and reveal lines.
      */
-    const revealLines = (startLineNumber: number, endLineNumber: number, scrollType?: monaco.editor.ScrollType): void => {
+    const revealLines = (
+      startLineNumber: number,
+      endLineNumber: number,
+      scrollType?: monaco.editor.ScrollType,
+    ): void => {
       editor!.revealLines(startLineNumber, endLineNumber, scrollType)
     }
     /**
      * Scroll vertically as necessary and reveal lines centered vertically.
      */
-    const revealLinesInCenter = (lineNumber: number, endLineNumber: number, scrollType?: monaco.editor.ScrollType): void => {
+    const revealLinesInCenter = (
+      lineNumber: number,
+      endLineNumber: number,
+      scrollType?: monaco.editor.ScrollType,
+    ): void => {
       editor!.revealLinesInCenter(lineNumber, endLineNumber, scrollType)
     }
     /**
      * Scroll vertically as necessary and reveal lines centered vertically only if it lies outside the viewport.
      */
-    const revealLinesInCenterIfOutsideViewport = (lineNumber: number, endLineNumber: number, scrollType?: monaco.editor.ScrollType): void => {
-      editor!.revealLinesInCenterIfOutsideViewport(lineNumber, endLineNumber, scrollType)
+    const revealLinesInCenterIfOutsideViewport = (
+      lineNumber: number,
+      endLineNumber: number,
+      scrollType?: monaco.editor.ScrollType,
+    ): void => {
+      editor!.revealLinesInCenterIfOutsideViewport(
+        lineNumber,
+        endLineNumber,
+        scrollType,
+      )
     }
     /**
      * Scroll vertically as necessary and reveal lines close to the top of the viewport,
      * optimized for viewing a code definition.
      */
-    const revealLinesNearTop = (lineNumber: number, endLineNumber: number, scrollType?: monaco.editor.ScrollType): void => {
+    const revealLinesNearTop = (
+      lineNumber: number,
+      endLineNumber: number,
+      scrollType?: monaco.editor.ScrollType,
+    ): void => {
       editor!.revealLinesNearTop(lineNumber, endLineNumber, scrollType)
     }
     /**
      * Scroll vertically or horizontally as necessary and reveal a range.
      */
-    const revealRange = (range: monaco.IRange, scrollType?: monaco.editor.ScrollType): void => {
+    const revealRange = (
+      range: monaco.IRange,
+      scrollType?: monaco.editor.ScrollType,
+    ): void => {
       editor!.revealRange(range, scrollType)
     }
     /**
      * Scroll vertically or horizontally as necessary and reveal a range centered vertically.
      */
-    const revealRangeInCenter = (range: monaco.IRange, scrollType?: monaco.editor.ScrollType): void => {
+    const revealRangeInCenter = (
+      range: monaco.IRange,
+      scrollType?: monaco.editor.ScrollType,
+    ): void => {
       editor!.revealRangeInCenter(range, scrollType)
     }
     /**
      * Scroll vertically or horizontally as necessary and reveal a range at the top of the viewport.
      */
-    const revealRangeAtTop = (range: monaco.IRange, scrollType?: monaco.editor.ScrollType): void => {
+    const revealRangeAtTop = (
+      range: monaco.IRange,
+      scrollType?: monaco.editor.ScrollType,
+    ): void => {
       editor!.revealRangeAtTop(range, scrollType)
     }
     /**
      * Scroll vertically or horizontally as necessary and reveal a range centered vertically only if it lies outside the viewport.
      */
-    const revealRangeInCenterIfOutsideViewport = (range: monaco.IRange, scrollType?: monaco.editor.ScrollType): void => {
+    const revealRangeInCenterIfOutsideViewport = (
+      range: monaco.IRange,
+      scrollType?: monaco.editor.ScrollType,
+    ): void => {
       editor!.revealRangeInCenterIfOutsideViewport(range, scrollType)
     }
     /**
      * Scroll vertically or horizontally as necessary and reveal a range close to the top of the viewport,
      * optimized for viewing a code definition.
      */
-    const revealRangeNearTop = (range: monaco.IRange, scrollType?: monaco.editor.ScrollType): void => {
+    const revealRangeNearTop = (
+      range: monaco.IRange,
+      scrollType?: monaco.editor.ScrollType,
+    ): void => {
       editor!.revealRangeNearTop(range, scrollType)
     }
     /**
      * Scroll vertically or horizontally as necessary and reveal a range close to the top of the viewport,
      * optimized for viewing a code definition. Only if it lies outside the viewport.
      */
-    const revealRangeNearTopIfOutsideViewport = (range: monaco.IRange, scrollType?: monaco.editor.ScrollType): void => {
+    const revealRangeNearTopIfOutsideViewport = (
+      range: monaco.IRange,
+      scrollType?: monaco.editor.ScrollType,
+    ): void => {
       editor!.revealRangeNearTopIfOutsideViewport(range, scrollType)
     }
     /**
@@ -864,7 +1090,11 @@ export default defineComponent({
      * @param handlerId The id of the handler or the id of a contribution.
      * @param payload Extra data to be sent to the handler.
      */
-    const trigger = (source: string | null | undefined, handlerId: string, payload: any): void => {
+    const trigger = (
+      source: string | null | undefined,
+      handlerId: string,
+      payload: any,
+    ): void => {
       editor!.trigger(source, handlerId, payload)
     }
     /**
@@ -872,7 +1102,9 @@ export default defineComponent({
      * will get the ownerId of the editor (meaning they will not show up in other editors).
      * These decorations will be automatically cleared when the editor's model changes.
      */
-    const createDecorationsCollection = (decorations?: monaco.editor.IModelDeltaDecoration[]): monaco.editor.IEditorDecorationsCollection => {
+    const createDecorationsCollection = (
+      decorations?: monaco.editor.IModelDeltaDecoration[],
+    ): monaco.editor.IEditorDecorationsCollection => {
       return editor!.createDecorationsCollection(decorations)
     }
 
@@ -883,11 +1115,10 @@ export default defineComponent({
     const getCompletionContext = (): CompletionContext => {
       return getCompletionContextByEditor(editor!, triggerCharacters)
     }
-    
+
     const getIconUrlMapByEditor = (): IconUrlMap => {
       return getIconUrlMap()
     }
-    
 
     return {
       editor,
@@ -987,7 +1218,7 @@ export default defineComponent({
       getEditorType,
       layout,
       focus,
-      hasTextFocus, 
+      hasTextFocus,
       getSupportedActions,
       getVisibleColumnFromPosition,
       getPosition,
@@ -1017,12 +1248,16 @@ export default defineComponent({
       trigger,
       createDecorationsCollection,
       getCompletionContext,
-      getIconUrlMapByEditor
+      getIconUrlMapByEditor,
     }
   },
   render() {
-    return h(CodeContainer.HTMLTAG, { class: CodeContainer.CLASSNAME, ref: CodeContainer.REF }, CodeContainer.EMPTYSTRING)
-  }
+    return h(
+      CodeContainer.HTMLTAG,
+      { class: CodeContainer.CLASSNAME, ref: CodeContainer.REF },
+      CodeContainer.EMPTYSTRING,
+    )
+  },
 })
 
 export const monacos = monaco

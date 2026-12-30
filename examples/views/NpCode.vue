@@ -4,7 +4,13 @@
       <template #header>
         <div class="card-header">
           <span>完整的功能</span>
-          <el-link type="info" href="https://microsoft.github.io/monaco-editor/" target="_blank">更多信息</el-link>
+          <el-link
+            type="info"
+            href="https://microsoft.github.io/monaco-editor/"
+            target="_blank"
+          >
+            更多信息
+          </el-link>
         </div>
       </template>
       <ul>

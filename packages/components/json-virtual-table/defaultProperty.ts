@@ -8,18 +8,18 @@ export const omitProperty = [
   'hideWrapBorder',
   'currentRow',
   'currentColumn',
-  'sortable'
+  'sortable',
 ]
 
 export const defaultHeaderHeight = {
   unit: 'px',
-  value: 48
+  value: 48,
 }
 
 export const elSortableClass = {
   row: '.body--wrapper>.vxe-table--body tbody',
   col: '.body--wrapper>.vxe-table--header .vxe-header--row',
-  handle: '.vxe-header--column'
+  handle: '.vxe-header--column',
 }
 
 export const defaultProperty: Partial<JsonVirtualProps> = {
@@ -31,35 +31,35 @@ export const defaultProperty: Partial<JsonVirtualProps> = {
     top: false,
     right: false,
     bottom: false,
-    left: false
+    left: false,
   },
   showHeaderOverflow: true,
   showOverflow: true,
   keepSource: true,
   height: 'auto',
   backgroundConfig: {
-    transparent: true
+    transparent: true,
   },
   rowConfig: {
     keyField: 'id',
     isHover: true,
-    isCurrent: true
+    isCurrent: true,
   },
   columnConfig: {
-    resizable: true
+    resizable: true,
   },
   customConfig: {
-    storage: true
+    storage: true,
   },
   sortable: {
     enabled: false,
     disabledRow: false,
     disabledCol: false,
     rowOption: null,
-    colOption: null
+    colOption: null,
   },
   columns: [],
-  data: []
+  data: [],
 }
 
 export const dragRowOption: Sortable.SortableOptions = {
@@ -67,11 +67,11 @@ export const dragRowOption: Sortable.SortableOptions = {
   direction: 'horizontal',
   onEnd: (/** Event */ evt: Sortable.SortableEvent) => {
     console.warn(evt, 'please replace the current method')
-  }
+  },
 }
 
 export const dragColOption: Sortable.SortableOptions = {
-  onEnd: async(/** Event */ evt: Sortable.SortableEvent) => {
+  onEnd: async (/** Event */ evt: Sortable.SortableEvent) => {
     console.warn(evt, 'please replace the current method')
-  }
+  },
 }

@@ -13,7 +13,10 @@ describe('nova-plus-webpack plugin', () => {
 
     expect(app.use).toHaveBeenCalledTimes(1)
     expect(app.component).toHaveBeenCalledWith('CodeXpert', CodeXpert)
-    expect(app.component).toHaveBeenCalledWith('JsonVirtualTable', JsonVirtualTable)
+    expect(app.component).toHaveBeenCalledWith(
+      'JsonVirtualTable',
+      JsonVirtualTable,
+    )
     expect(app.component).toHaveBeenCalledWith('JsonForm', JsonForm)
   })
 

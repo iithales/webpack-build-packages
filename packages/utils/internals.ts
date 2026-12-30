@@ -1,66 +1,73 @@
 function _isPlaceholder(a: any): boolean {
-  return a != null && typeof a === 'object' && a['@@functional/placeholder'] === true
+  return (
+    a != null && typeof a === 'object' && a['@@functional/placeholder'] === true
+  )
 }
 
-export function _arity<T, F extends(...args: any[]) => T>(n: number, fn: F): F {
+export function _arity<T, F extends (...args: any[]) => T>(
+  n: number,
+  fn: F,
+): F {
   switch (n) {
     case 0:
-      return function(this: any) {
+      return function (this: any) {
         return fn.apply(this, arguments as any)
       } as F
 
     case 1:
-      return function(this: any) {
+      return function (this: any) {
         return fn.apply(this, arguments as any)
       } as F
 
     case 2:
-      return function(this: any) {
+      return function (this: any) {
         return fn.apply(this, arguments as any)
       } as F
 
     case 3:
-      return function(this: any) {
+      return function (this: any) {
         return fn.apply(this, arguments as any)
       } as F
 
     case 4:
-      return function(this: any) {
+      return function (this: any) {
         return fn.apply(this, arguments as any)
       } as F
 
     case 5:
-      return function(this: any) {
+      return function (this: any) {
         return fn.apply(this, arguments as any)
       } as F
 
     case 6:
-      return function(this: any) {
+      return function (this: any) {
         return fn.apply(this, arguments as any)
       } as F
 
     case 7:
-      return function(this: any) {
+      return function (this: any) {
         return fn.apply(this, arguments as any)
       } as F
 
     case 8:
-      return function(this: any) {
+      return function (this: any) {
         return fn.apply(this, arguments as any)
       } as F
 
     case 9:
-      return function(this: any) {
+      return function (this: any) {
         return fn.apply(this, arguments as any)
       } as F
 
     case 10:
-      return function(this: any) {
+      return function (this: any) {
         return fn.apply(this, arguments as any)
       } as F
 
     default:
-      throw new Error('First argument to _arity must be a non-negative integer no greater than ten')
+      throw new Error(
+        'First argument to _arity must be a non-negative integer no greater than ten',
+      )
   }
 }
 
@@ -83,7 +90,7 @@ export function _curry2(fn: Function) {
       case 1:
         return _isPlaceholder(a)
           ? f2
-          : _curry1(function(_b: B) {
+          : _curry1(function (_b: B) {
               return fn(a, _b)
             })
 
@@ -91,11 +98,11 @@ export function _curry2(fn: Function) {
         return _isPlaceholder(a) && _isPlaceholder(b)
           ? f2
           : _isPlaceholder(a)
-          ? _curry1(function(_a: A) {
+          ? _curry1(function (_a: A) {
               return fn(_a, b)
             })
           : _isPlaceholder(b)
-          ? _curry1(function(_b: B) {
+          ? _curry1(function (_b: B) {
               return fn(a, _b)
             })
           : fn(a, b)
@@ -110,11 +117,16 @@ export function _cloneRegExp(pattern: RegExp): RegExp {
       (pattern.ignoreCase ? 'i' : '') +
       (pattern.multiline ? 'm' : '') +
       (pattern.sticky ? 'y' : '') +
-      (pattern.unicode ? 'u' : '')
+      (pattern.unicode ? 'u' : ''),
   )
 }
 
-export function _clone<T>(value: T, refFrom: any[], refTo: any[], deep: boolean): T {
+export function _clone<T>(
+  value: T,
+  refFrom: any[],
+  refTo: any[],
+  deep: boolean,
+): T {
   const copy = function copy(copiedValue: T): T {
     const len = refFrom.length
     let idx = 0
@@ -131,7 +143,9 @@ export function _clone<T>(value: T, refFrom: any[], refTo: any[], deep: boolean)
     refTo[idx + 1] = copiedValue
 
     for (const key in value) {
-      copiedValue[key] = deep ? _clone(value[key], refFrom, refTo, true) : value[key]
+      copiedValue[key] = deep
+        ? _clone(value[key], refFrom, refTo, true)
+        : value[key]
     }
 
     return copiedValue
@@ -168,7 +182,11 @@ export function _arrayFromIterator<T>(iter: Iterator<T>): T[] {
   return list
 }
 
-export function _includesWith(pred: (a: any, b: any) => boolean, x: any, list: any[]): boolean {
+export function _includesWith(
+  pred: (a: any, b: any) => boolean,
+  x: any,
+  list: any[],
+): boolean {
   let idx = 0
 
   while (idx < list.length) {
@@ -205,9 +223,10 @@ function _objectIsFunc(a: any, b: any): boolean {
   }
 }
 
-export const _objectIs = typeof Object.is === 'function' ? Object.is : _objectIsFunc
+export const _objectIs =
+  typeof Object.is === 'function' ? Object.is : _objectIsFunc
 
-export const _isArguments = (function() {
+export const _isArguments = (function () {
   return Object.prototype.toString.call(arguments) === '[object Arguments]'
     ? function _isArguments(x: any) {
         return Object.prototype.toString.call(x) === '[object Arguments]'
@@ -221,7 +240,7 @@ function _uniqContentEquals<A, B>(
   aIterator: Iterator<A>,
   bIterator: Iterator<B>,
   stackA: A[],
-  stackB: B[]
+  stackB: B[],
 ) {
   const a = _arrayFromIterator(aIterator)
 
@@ -232,11 +251,11 @@ function _uniqContentEquals<A, B>(
   } // if *a* array contains any element that is not included in *b*
 
   return !_includesWith(
-    function(b, aItem) {
+    function (b, aItem) {
       return !_includesWith(eq, aItem, b)
     },
     b,
-    a
+    a,
   )
 }
 
@@ -269,7 +288,10 @@ export function _equals(a: any, b: any, stackA: any[], stackB: any[]): boolean {
 
   if (typeof a.equals === 'function' || typeof b.equals === 'function') {
     return (
-      typeof a.equals === 'function' && a.equals(b) && typeof b.equals === 'function' && b.equals(a)
+      typeof a.equals === 'function' &&
+      a.equals(b) &&
+      typeof b.equals === 'function' &&
+      b.equals(a)
     )
   }
 
@@ -277,7 +299,10 @@ export function _equals(a: any, b: any, stackA: any[], stackB: any[]): boolean {
     case 'Arguments':
     case 'Array':
     case 'Object':
-      if (typeof a.constructor === 'function' && _functionName(a.constructor) === 'Promise') {
+      if (
+        typeof a.constructor === 'function' &&
+        _functionName(a.constructor) === 'Promise'
+      ) {
         return a === b
       }
 
@@ -335,14 +360,24 @@ export function _equals(a: any, b: any, stackA: any[], stackB: any[]): boolean {
         return false
       }
 
-      return _uniqContentEquals(a.entries(), b.entries(), stackA.concat([a]), stackB.concat([b]))
+      return _uniqContentEquals(
+        a.entries(),
+        b.entries(),
+        stackA.concat([a]),
+        stackB.concat([b]),
+      )
 
     case 'Set':
       if (a.size !== b.size) {
         return false
       }
 
-      return _uniqContentEquals(a.values(), b.values(), stackA.concat([a]), stackB.concat([b]))
+      return _uniqContentEquals(
+        a.values(),
+        b.values(),
+        stackA.concat([a]),
+        stackB.concat([b]),
+      )
 
     case 'Arguments':
     case 'Array':
@@ -381,7 +416,9 @@ export function _equals(a: any, b: any, stackA: any[], stackB: any[]): boolean {
   while (idx >= 0) {
     const key = keysA[idx]
 
-    if (!(_has(key, b) && _equals(b[key], a[key], extendedStackA, extendedStackB))) {
+    if (
+      !(_has(key, b) && _equals(b[key], a[key], extendedStackA, extendedStackB))
+    ) {
       return false
     }
     idx -= 1
@@ -390,7 +427,10 @@ export function _equals(a: any, b: any, stackA: any[], stackB: any[]): boolean {
   return true
 }
 
-const hasEnumBug = !Object.prototype.propertyIsEnumerable.call({ toString: null }, 'toString')
+const hasEnumBug = !Object.prototype.propertyIsEnumerable.call(
+  { toString: null },
+  'toString',
+)
 const nonEnumerableProps = [
   'constructor',
   'valueOf',
@@ -398,10 +438,10 @@ const nonEnumerableProps = [
   'toString',
   'propertyIsEnumerable',
   'hasOwnProperty',
-  'toLocaleString'
+  'toLocaleString',
 ]
 
-const hasArgsEnumBug = (function() {
+const hasArgsEnumBug = (function () {
   'use strict'
   return Object.prototype.propertyIsEnumerable.call(arguments, 'length')
 })()

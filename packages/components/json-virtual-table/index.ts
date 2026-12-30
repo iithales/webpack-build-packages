@@ -7,9 +7,14 @@ import {
   nextTick,
   computed,
   onBeforeMount,
-  ComponentInternalInstance
+  ComponentInternalInstance,
 } from 'vue'
-import { VxeGridListeners, VxeGridInstance, VxeTableDefines, Grid } from 'vxe-table'
+import {
+  VxeGridListeners,
+  VxeGridInstance,
+  VxeTableDefines,
+  Grid,
+} from 'vxe-table'
 import Sortable from 'sortablejs'
 
 import { evalRight, omit } from '../../utils'
@@ -19,7 +24,7 @@ import {
   defaultHeaderHeight,
   elSortableClass,
   dragRowOption,
-  dragColOption
+  dragColOption,
 } from './defaultProperty'
 import { omitEvent, defaultEvent } from './defaultEvent'
 
@@ -32,7 +37,7 @@ import {
   PositionKey,
   PropertyOrderKeyType,
   FunFix,
-  ClassNameVarType
+  ClassNameVarType,
 } from './type'
 
 import './defaultStyle.scss'
@@ -41,7 +46,7 @@ export default defineComponent({
   name: 'JsonVirtualTable',
   props: {
     options: Object as PropType<JsonVirtualProps>,
-    events: Object as PropType<VxeGridListeners>
+    events: Object as PropType<VxeGridListeners>,
   },
   setup(props) {
     const { proxy }: ComponentInternalInstance = getCurrentInstance()!
@@ -49,11 +54,15 @@ export default defineComponent({
     /**
      * table ref
      */
-    const _TR = computed<string>(() => props.options?.ref || defaultProperty.ref!)
+    const _TR = computed<string>(
+      () => props.options?.ref || defaultProperty.ref!,
+    )
     /**
      * table vm
      */
-    const table = computed<VxeGridInstance>(() => proxy!.$refs[_TR.value!] as VxeGridInstance)
+    const table = computed<VxeGridInstance>(
+      () => proxy!.$refs[_TR.value!] as VxeGridInstance,
+    )
     /**
      * row drop sort
      */
@@ -63,7 +72,10 @@ export default defineComponent({
      */
     let _columnDropSort: Sortable | null = null // eslint-disable-line
 
-    const updateSelect = (row: any, fieldOrColumn: string | VxeTableDefines.ColumnInfo) => {
+    const updateSelect = (
+      row: any,
+      fieldOrColumn: string | VxeTableDefines.ColumnInfo,
+    ) => {
       table.value.setSelectCell(row, fieldOrColumn)
     }
     /**
@@ -78,8 +90,8 @@ export default defineComponent({
      */
     watch(
       () => props.options,
-      async() => _initTotalFunction(),
-      { immediate: true }
+      async () => _initTotalFunction(),
+      { immediate: true },
     )
 
     onBeforeMount(() => {
@@ -152,7 +164,7 @@ export default defineComponent({
     return {
       table,
       updateSelect,
-      clearSelected
+      clearSelected,
     }
   },
   render() {
@@ -160,25 +172,32 @@ export default defineComponent({
 
     this.options?.className && className.push(this.options.className)
 
-    const properties = __assignDefaultProperty(defaultProperty, this.options || {})
+    const properties = __assignDefaultProperty(
+      defaultProperty,
+      this.options || {},
+    )
 
     // calc classname is for more
     // it's maybe replaced by calc classname function in the future
     className.push(
       ...(<PositionKey[]>Object.keys(properties.hideWrapBorder!))
         .filter((key) => properties.hideWrapBorder![key])
-        .map((key) => `${ClassNameType.hideWrapBorder}${ClassNameDelimiter.rod}${key}`)
+        .map(
+          (key) =>
+            `${ClassNameType.hideWrapBorder}${ClassNameDelimiter.rod}${key}`,
+        ),
     )
 
     const findIndexForm = Object.keys(properties).findIndex(
-      (key) => key === PropertyOrderKeyType.formConfig
+      (key) => key === PropertyOrderKeyType.formConfig,
     )
 
     const findIndexTool = Object.keys(properties).findIndex(
-      (key) => key === PropertyOrderKeyType.toolbarConfig
+      (key) => key === PropertyOrderKeyType.toolbarConfig,
     )
 
-    findIndexForm - findIndexTool > 0 && className.push(ClassNameType.shiftOrderFormTool)
+    findIndexForm - findIndexTool > 0 &&
+      className.push(ClassNameType.shiftOrderFormTool)
 
     return h(
       JsonVirtualContainer.HTMLTag,
@@ -187,24 +206,29 @@ export default defineComponent({
         style: {
           [ClassNameVarType.BGC]:
             properties.backgroundConfig!.backgroundColor ||
-            (properties.backgroundConfig!.transparent ? StyleType.transparent : StyleType.white),
-          [ClassNameVarType.HH]: `${properties.headerHeight || defaultHeaderHeight.value}${
-            defaultHeaderHeight.unit
-          }`
-        }
+            (properties.backgroundConfig!.transparent
+              ? StyleType.transparent
+              : StyleType.white),
+          [ClassNameVarType.HH]: `${
+            properties.headerHeight || defaultHeaderHeight.value
+          }${defaultHeaderHeight.unit}`,
+        },
       },
       h(
         Grid,
         {
           ...omit(omitProperty, properties),
-          ...omit(omitEvent, __overWents(__assignDefaultEvent(defaultEvent, this.events)))
+          ...omit(
+            omitEvent,
+            __overWents(__assignDefaultEvent(defaultEvent, this.events)),
+          ),
         },
         {
-          ...this.$slots
-        }
-      )
+          ...this.$slots,
+        },
+      ),
     )
-  }
+  },
 })
 
 /**
@@ -214,14 +238,17 @@ export default defineComponent({
  */
 function __assignDefaultEvent<T, U>(defaultEvent: T, events: U): T & U {
   const tempEvents = Object.assign({}, defaultEvent, events)
-  return Object.keys(tempEvents).reduce((newObj, key) => {
-    const reg = `/^${FunFix.prefix}/`
-    const newKey = !evalRight(reg).test(key)
-      ? `${FunFix.prefix}${key.charAt(0).toUpperCase()}${key.slice(1)}`
-      : key
-    ;(<any>newObj)[newKey] = tempEvents[key as keyof typeof tempEvents]
-    return newObj
-  }, <T & U>{})
+  return Object.keys(tempEvents).reduce(
+    (newObj, key) => {
+      const reg = `/^${FunFix.prefix}/`
+      const newKey = !evalRight(reg).test(key)
+        ? `${FunFix.prefix}${key.charAt(0).toUpperCase()}${key.slice(1)}`
+        : key
+      ;(<any>newObj)[newKey] = tempEvents[key as keyof typeof tempEvents]
+      return newObj
+    },
+    <T & U>{},
+  )
 }
 
 /**
@@ -230,12 +257,14 @@ function __assignDefaultEvent<T, U>(defaultEvent: T, events: U): T & U {
  */
 function __assignDefaultProperty<T extends object, U extends object>(
   defaultOptions: T,
-  options: U
+  options: U,
 ): T & U {
   const __assign =
     Object.assign ||
-    function() {
-      return [...new Set([...Object.keys(defaultOptions), ...Object.keys(options)])].reduce(
+    function () {
+      return [
+        ...new Set([...Object.keys(defaultOptions), ...Object.keys(options)]),
+      ].reduce(
         (newObj, k) => {
           if (
             __isObject(options[k as keyof typeof options]) &&
@@ -243,15 +272,16 @@ function __assignDefaultProperty<T extends object, U extends object>(
           ) {
             ;(<any>newObj)[k as keyof typeof newObj] = __assignDefaultProperty(
               defaultOptions[k as keyof typeof defaultOptions] as T,
-              options[k as keyof typeof options] as U
+              options[k as keyof typeof options] as U,
             )
             return newObj
           }
           ;(<any>newObj)[k] =
-            options[k as keyof typeof options] || defaultOptions[k as keyof typeof defaultOptions]
+            options[k as keyof typeof options] ||
+            defaultOptions[k as keyof typeof defaultOptions]
           return newObj
         },
-        <T & U>{}
+        <T & U>{},
       )
     }
   return __assign({}, defaultOptions, options)
