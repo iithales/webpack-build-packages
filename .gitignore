@@ -8,6 +8,7 @@ dist/
 dist-ssr/
 *.tsbuildinfo
 *.tgz
+examples/assets/visualizer.html
 
 # Auto-generated type declarations
 auto-imports.d.ts

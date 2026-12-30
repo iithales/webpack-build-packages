@@ -33,6 +33,7 @@
     "build:umd": "cross-env NODE_ENV=production webpack --config ./scripts/webpack.config.umd.js",
     "build:types": "node ./scripts/build-types.js",
     "build:meta": "node ./scripts/post.build.js",
+    "build:analyze": "cross-env NODE_ENV=production ANALYZE=true webpack --config ./scripts/webpack.config.umd.js",
     "build": "npm run clean && npm run build:es6 && npm run build:cjs && npm run build:umd && npm run build:types && npm run build:meta",
     "major": "npm version major -m 'build: update major'",
     "minor": "npm version minor -m 'build: update minor'",
@@ -105,6 +106,7 @@
     "vue-tsc": "^1.8.27",
     "vxe-table": "4.3.9",
     "webpack": "^5.88.2",
+    "webpack-bundle-analyzer": "^4.10.2",
     "webpack-cli": "^5.1.4",
     "webpack-dev-server": "^4.15.1",
     "webpack-merge": "^5.8.0"

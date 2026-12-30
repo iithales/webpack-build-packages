@@ -4,6 +4,7 @@ const MiniCssExtractPlugin = require('mini-css-extract-plugin')
 const CssMinimizerPlugin = require('css-minimizer-webpack-plugin')
 const TerserPlugin = require('terser-webpack-plugin')
 const CompressionPlugin = require('compression-webpack-plugin')
+const { BundleAnalyzerPlugin } = require('webpack-bundle-analyzer')
 const { VueLoaderPlugin } = require('vue-loader')
 const pkg = require('../package.json')
 const { loadAppEnv } = require('./env')
@@ -127,6 +128,16 @@ module.exports = function createBaseConfig({
         threshold: 0,
         minRatio: 0.99,
         deleteOriginalAssets: false,
+      }),
+    )
+  }
+
+  if (isProduction && process.env.ANALYZE === 'true') {
+    plugins.push(
+      new BundleAnalyzerPlugin({
+        analyzerMode: 'static',
+        openAnalyzer: false,
+        reportFilename: path.resolve(root, 'examples/assets/visualizer.html'),
       }),
     )
   }
