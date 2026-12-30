@@ -12,6 +12,18 @@ module.exports = {
   publishConfig: {
     access: 'public',
   },
+  files: [
+    'es',
+    'lib',
+    'umd',
+    'style',
+    'assets',
+    'components',
+    'utils',
+    '*.d.ts',
+    '*.d.ts.map',
+    'README.md',
+  ],
   sideEffects: ['**/*.css', '**/*.scss'],
   main: 'lib/index.cjs',
   module: 'es/index.mjs',
@@ -31,5 +43,6 @@ module.exports = {
     './lib/*': './lib/*.cjs',
     './lib/*.cjs': './lib/*.cjs',
     './umd': './umd/nova-plus.js',
+    './*': './*',
   },
 }
