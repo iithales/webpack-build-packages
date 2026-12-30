@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+jobs:
+  verify:
+    name: Verify (Node ${{ matrix.node-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: [18, 20]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Check formatting
+        run: npm run format:check
+
+      - name: Type check
+        run: npm run type-check
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Production build
+        run: npm run build
+
+      - name: Verify distribution artifacts
+        run: |
+          for path in \
+            dist/es/index.mjs \
+            dist/lib/index.cjs \
+            dist/umd/nova-plus.js \
+            dist/style/index.css \
+            dist/index.d.ts \
+            dist/package.json \
+            dist/README.md; do
+            if [ ! -f "$path" ]; then
+              echo "Missing expected build artifact: $path"
+              exit 1
+            fi
+          done
+
+      - name: Dry-run npm pack
+        working-directory: dist
+        run: npm pack --dry-run
