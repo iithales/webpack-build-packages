@@ -2,7 +2,10 @@ const path = require('path')
 const webpack = require('webpack')
 const MiniCssExtractPlugin = require('mini-css-extract-plugin')
 const CssMinimizerPlugin = require('css-minimizer-webpack-plugin')
+const TerserPlugin = require('terser-webpack-plugin')
+const CompressionPlugin = require('compression-webpack-plugin')
 const { VueLoaderPlugin } = require('vue-loader')
+const pkg = require('../package.json')
 const { loadAppEnv } = require('./env')
 const { walkPackageFiles, createPerModuleExternals } = require('./entries')
 
@@ -10,6 +13,14 @@ const appEnv = loadAppEnv()
 const root = appEnv.root
 const packagesDir = path.resolve(root, 'packages')
 const isProduction = process.env.NODE_ENV === 'production'
+const currentYear = new Date().getFullYear()
+const licenseBanner = [
+  '/*!',
+  ` * ${pkg.name} v${pkg.version}`,
+  ` * (c) ${currentYear - 1}-${currentYear} ${pkg.author}`,
+  ` * Released under the ${pkg.license} License.`,
+  ' */',
+].join('\n')
 
 // Keep framework and runtime dependencies external, as the Vite library build does.
 const externalGlobals = {
@@ -102,6 +113,43 @@ module.exports = function createBaseConfig({
     plugins.push(new MiniCssExtractPlugin({ filename: extractCssFilename }))
   }
 
+  if (isProduction) {
+    plugins.push(
+      new webpack.BannerPlugin({
+        banner: licenseBanner,
+        raw: true,
+        entryOnly: false,
+      }),
+      new CompressionPlugin({
+        algorithm: 'brotliCompress',
+        filename: '[path][base].br',
+        test: /\.(js|mjs|cjs|css)$/i,
+        threshold: 0,
+        minRatio: 0.99,
+        deleteOriginalAssets: false,
+      }),
+    )
+  }
+
+  const minimizer = isProduction
+    ? [
+        new TerserPlugin({
+          extractComments: false,
+          terserOptions: {
+            compress: {
+              keep_infinity: true,
+              drop_console: true,
+              drop_debugger: true,
+            },
+            format: {
+              comments: /^\**!|@preserve|@license|@cc_on/i,
+            },
+          },
+        }),
+        ...(shouldExtractCss ? [new CssMinimizerPlugin()] : []),
+      ]
+    : undefined
+
   return {
     mode: isProduction ? 'production' : 'development',
     context: root,
@@ -152,7 +200,7 @@ module.exports = function createBaseConfig({
     optimization: {
       splitChunks: false,
       runtimeChunk: false,
-      ...(shouldExtractCss ? { minimizer: ['...', new CssMinimizerPlugin()] } : {}),
+      ...(minimizer ? { minimizer } : {}),
     },
     performance: { hints: false },
   }
